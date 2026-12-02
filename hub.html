@@ -1,0 +1,301 @@
+<title>Bar Study Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: masthead with countdown and streak → daily question beside progress → the four-rung study ladder */
+:root {
+  --bg: #eef1f5; --surface: #ffffff; --ink: #17202d; --muted: #5a6577; --rule: #d6dce5;
+  --accent: #7b1e2b; --accent-ink: #ffffff; --gold: #9c7a22; --line: #e3e8ef;
+  --good: #1f7a4d; --warn: #a3620a; --bad: #b42323; --soft: #f5f7fa;
+  --heat0: #e3e8ef; --heat1: #c98a93; --heat2: #7b1e2b;
+  --f-display: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --f-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e131b; --surface: #161d28; --ink: #e5e9f0; --muted: #98a3b5; --rule: #2a3444;
+  --accent: #d86474; --accent-ink: #1a0f12; --gold: #d4b25a; --line: #222b39;
+  --good: #4cc08a; --warn: #e3a344; --bad: #f07272; --soft: #1b2331;
+  --heat0: #222b39; --heat1: #7a3a45; --heat2: #d86474; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e131b; --surface: #161d28; --ink: #e5e9f0; --muted: #98a3b5; --rule: #2a3444;
+  --accent: #d86474; --accent-ink: #1a0f12; --gold: #d4b25a; --line: #222b39;
+  --good: #4cc08a; --warn: #e3a344; --bad: #f07272; --soft: #1b2331;
+  --heat0: #222b39; --heat1: #7a3a45; --heat2: #d86474; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px }
+.wrap { max-width: 1040px; margin: 0 auto }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 700; text-wrap: balance; margin: 0; line-height: 1.25 }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem) }
+h2 { font-size: 1.25rem }
+h3 { font-size: 1.02rem }
+p { margin: 0 }
+a { color: inherit }
+.label { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.muted { color: var(--muted) }
+button, input { font: inherit }
+button { cursor: pointer; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); padding: 8px 14px; font-weight: 600 }
+button:hover { border-color: var(--muted) }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+button:disabled { cursor: default }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+input[type=date] { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 8px }
+
+.mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; padding-block: 28px 20px; border-bottom: 3px double var(--rule); margin-bottom: 24px }
+.mast .seal { font-family: var(--f-display); font-style: italic; color: var(--gold) }
+.stats { display: flex; gap: 22px; flex-wrap: wrap }
+.stat { display: flex; flex-direction: column; gap: 2px }
+.stat b { font-family: var(--f-mono); font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums }
+.stat b.hot { color: var(--accent) }
+
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; min-width: 0 }
+.top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-bottom: 28px }
+@media (max-width: 760px) { .top { grid-template-columns: 1fr } }
+.phead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px }
+
+.q { font-family: var(--f-display); font-size: 1.05rem; line-height: 1.7; margin-bottom: 14px }
+.choices { display: flex; flex-direction: column; gap: 8px }
+.choices button { text-align: left; font-weight: 500; display: flex; gap: 10px; align-items: baseline; padding: 10px 12px }
+.choices button i { font-style: normal; font-family: var(--f-mono); font-weight: 700; color: var(--muted) }
+.choices button.right { border-color: var(--good); color: var(--good) }
+.choices button.wrong { border-color: var(--bad); color: var(--bad) }
+.choices button.right i, .choices button.wrong i { color: inherit }
+.basis { margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--gold); background: var(--soft); border-radius: 0 6px 6px 0; font-size: .93rem }
+.basis p + p { margin-top: 6px }
+.pill { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; border: 1px solid currentColor }
+.pill.good { color: var(--good) } .pill.bad { color: var(--bad) } .pill.idle { color: var(--muted) }
+
+.prog { display: flex; flex-direction: column; gap: 16px }
+.big { font-family: var(--f-mono); font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1 }
+.bar { height: 8px; background: var(--line); border-radius: 99px; position: relative; overflow: hidden; margin-top: 8px }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 99px }
+.bar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--gold); left: 75% }
+.heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin-top: 8px }
+.heat span { aspect-ratio: 1; border-radius: 2px; background: var(--heat0) }
+.heat span.l1 { background: var(--heat1) } .heat span.l2 { background: var(--heat2) }
+.heat span.today { outline: 1.5px solid var(--gold); outline-offset: 0 }
+.legend { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); margin-top: 6px }
+
+.ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }
+@media (max-width: 900px) { .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 520px) { .ladder { grid-template-columns: 1fr } }
+.rung { display: flex; flex-direction: column; gap: 10px }
+.rung header { display: flex; gap: 10px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--rule) }
+.rung header .n { font-family: var(--f-mono); font-weight: 700; color: var(--gold) }
+.mod { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px }
+a.mod:hover { border-color: var(--accent) }
+.mod .t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-weight: 700 }
+.mod p { font-size: .87rem; color: var(--muted); margin-top: 4px }
+.mod.soon { background: transparent; border-style: dashed }
+.mod.soon .t { color: var(--muted) }
+.go { color: var(--accent); font-size: .85rem; white-space: nowrap }
+.foot { margin-top: 28px; font-size: .82rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div>
+      <p class="label" id="today"></p>
+      <h1>Bar Study Hub</h1>
+      <p class="seal">Festina lente</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">Streak</span><b id="streak" class="hot">0</b><span class="muted" style="font-size:.8rem">days</span></div>
+      <div class="stat"><span class="label">Days to Bar</span><b id="countdown">–</b><label class="muted" style="font-size:.8rem">on <input type="date" id="examDate" aria-label="Bar exam date"></label></div>
+    </div>
+  </header>
+
+  <section class="top">
+    <div class="panel" id="daily"></div>
+    <div class="panel prog">
+      <div>
+        <p class="label">Simulator scorecard</p>
+        <div id="sim"></div>
+      </div>
+      <div>
+        <div class="phead" style="margin:0"><p class="label">Last 12 weeks</p><span class="muted" style="font-size:.8rem" id="activeDays"></span></div>
+        <div class="heat" id="heat" role="img" aria-label="Study activity heatmap"></div>
+        <div class="legend"><span>12 weeks ago</span><span>Today</span></div>
+      </div>
+      <div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button id="logDay">Log study today</button>
+        <span class="muted" style="font-size:.85rem" id="rostrum"></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="phead"><h2>The ladder</h2><span class="muted" style="font-size:.88rem">Understand, then drill, then apply, then perform under exam conditions.</span></div>
+    <div class="ladder" id="ladder"></div>
+  </section>
+
+  <p class="foot"><span>Progress lives in this browser only.</span><button id="reset">Reset hub data</button></p>
+</div>
+
+<script>
+const STORE = "bar-hub-v1";
+const SUBJ = { pol: "Political Law", comtax: "Commercial & Tax", civ: "Civil Law", lab: "Labor Law", crim: "Criminal Law", rem: "Remedial & Ethics" };
+const SIM_W = { pol: 15, comtax: 20, civ: 20, lab: 10, crim: 10, rem: 25 };
+
+// Daily question bank. Original questions; each carries its legal basis.
+const BANK = [
+  { s: "civ", q: "An action upon a written contract prescribes in how many years?", c: ["Four years", "Six years", "Ten years", "Thirty years"], a: 2,
+    b: ["Art. 1144(1), Civil Code: actions upon a written contract must be brought within ten years from the time the right of action accrues.", "Contrast Art. 1145(1): oral contracts, six years."] },
+  { s: "crim", q: "A punches B intending only to hurt him. B falls, strikes his head on the pavement, and dies. What is A's liability?", c: ["Slight physical injuries only", "Homicide, with the mitigating circumstance of no intention to commit so grave a wrong", "Reckless imprudence resulting in homicide", "Murder"], a: 1,
+    b: ["Art. 4(1), RPC: one who commits a felony is liable for its direct, natural and logical consequences, although the wrongful act done differs from that intended.", "Art. 13(3), RPC: praeter intentionem mitigates. The act was intentional, so the crime is homicide, never a quasi-offense."] },
+  { s: "pol", q: "A suspect under custodial investigation wants to waive the right to counsel. For the waiver to be valid, it must be:", c: ["Oral and voluntary", "In writing and in the presence of counsel", "Notarized", "Approved by the investigating prosecutor"], a: 1,
+    b: ["Art. III, Sec. 12(1), 1987 Constitution: the rights to remain silent and to counsel cannot be waived except in writing and in the presence of counsel.", "Sec. 12(3): any confession obtained in violation is inadmissible."] },
+  { s: "lab", q: "As a rule, probationary employment may last no longer than:", c: ["Three months", "Six months", "One year", "Eighteen months"], a: 1,
+    b: ["Art. 296 [281], Labor Code: probationary employment shall not exceed six months from the start of work, unless covered by an apprenticeship agreement stipulating a longer period.", "An employee allowed to work after the probationary period is deemed regular."] },
+  { s: "rem", q: "Under the 2019 Amended Rules of Civil Procedure, which ground may still be raised in a motion to dismiss?", c: ["Failure to state a cause of action", "Improper venue", "Prescription", "Lack of legal capacity to sue"], a: 2,
+    b: ["Rule 15, Sec. 12(a): a motion to dismiss is prohibited except on lack of jurisdiction over the subject matter, litis pendentia, res judicata, and prescription.", "The other grounds are now affirmative defenses under Rule 8, Sec. 12."] },
+  { s: "comtax", q: "Where the taxpayer files a false or fraudulent return with intent to evade tax, the BIR may assess within:", c: ["Three years from the deadline for filing", "Five years from filing", "Ten years from discovery of the falsity or fraud", "There is no prescriptive period"], a: 2,
+    b: ["Sec. 222(a), NIRC: in case of a false or fraudulent return with intent to evade tax, or failure to file a return, assessment may be made within ten years after discovery.", "The general rule is three years under Sec. 203."] },
+  { s: "comtax", q: "Which of the following may NOT incorporate as a One Person Corporation?", c: ["A natural person of legal age", "A trust", "An estate", "A bank"], a: 3,
+    b: ["Sec. 116, Revised Corporation Code (RA 11232): banks and quasi-banks, preneed, trust, insurance, public and publicly-listed companies, and non-chartered GOCCs may not incorporate as an OPC.", "Sec. 116 also allows a natural person, trust, or estate to form one."] },
+  { s: "rem", q: "A notary public is asked to notarize a deed. The signatory is abroad and sends a scanned copy. May the notary proceed?", c: ["Yes, if the notary knows the signatory personally", "Yes, if a relative appears on the signatory's behalf", "No, the signatory must personally appear", "Yes, if the scanned copy bears a wet signature"], a: 2,
+    b: ["Rule IV, Sec. 2(b), 2004 Rules on Notarial Practice: a person shall not perform a notarial act if the signatory is not in the notary's presence at the time of notarization.", "Breach exposes the lawyer to revocation of commission and administrative liability."] },
+  { s: "civ", q: "A donation of an immovable is valid only if:", c: ["Made orally before two witnesses", "Made in a private instrument", "Made in a public instrument, with acceptance in the same deed or a separate public instrument", "Registered with the Registry of Deeds"], a: 2,
+    b: ["Art. 749, Civil Code: the donation of immovable property must be made in a public document, specifying the property and the charges the donee must satisfy.", "The acceptance may be made in the same deed or a separate public document, and the donor must be notified in authentic form if separate."] },
+  { s: "crim", q: "Under the Anti-Fencing Law, mere possession of an item that was the subject of robbery or theft is:", c: ["Conclusive proof of fencing", "Prima facie evidence of fencing", "Irrelevant without a sales receipt", "Proof of being a principal in the theft"], a: 1,
+    b: ["Sec. 5, PD 1612: mere possession of any good, article, or object that has been the subject of robbery or thieving is prima facie evidence of fencing.", "The presumption is disputable; the accused may rebut it."] },
+  { s: "pol", q: "In De Castro v. JBC (2010), the Supreme Court held that the ban on midnight appointments under Art. VII, Sec. 15:", c: ["Covers all appointments, including to the Supreme Court", "Does not apply to appointments to the Supreme Court", "Applies only to the Cabinet", "Was repealed by the Omnibus Election Code"], a: 1,
+    b: ["De Castro v. Judicial and Bar Council, G.R. No. 191002, March 17, 2010: the prohibition in Art. VII, Sec. 15 is confined to the Executive Department.", "Art. VIII, Sec. 4(1) requires the President to fill a Supreme Court vacancy within ninety days."] },
+  { s: "lab", q: "Which case laid out the detailed procedural due process (twin-notice and hearing) requirements for termination for just cause?", c: ["Agabon v. NLRC", "King of Kings Transport v. Mamac", "Serrano v. NLRC", "Wenphil Corp. v. NLRC"], a: 1,
+    b: ["King of Kings Transport, Inc. v. Mamac, G.R. No. 166208, June 29, 2007: first written notice with the specific causes and a reasonable chance to explain (at least five calendar days), a hearing or conference, and a written notice of termination.", "Agabon v. NLRC (2004) concerns nominal damages where just cause exists but procedure was skipped."] },
+  { s: "rem", q: "A petition for certiorari under Rule 65 must be filed within:", c: ["15 days from notice of judgment", "30 days from notice of judgment", "60 days from notice of judgment or of denial of a motion for reconsideration", "90 days from notice of judgment"], a: 2,
+    b: ["Rule 65, Sec. 4, Rules of Court (as amended by A.M. No. 07-7-12-SC): not later than sixty days from notice of the judgment, order, or resolution, or of the denial of a timely motion for reconsideration.", "Extensions are disfavored and allowed only for compelling reasons."] },
+  { s: "civ", q: "Under Tan-Andal v. Andal (2021), psychological incapacity under Art. 36 of the Family Code:", c: ["Must be proved by a psychiatrist's personal examination of the spouse", "Is a medical illness that must be clinically identified", "Is a legal concept, provable by clear and convincing evidence without mandatory expert testimony", "Must be shown to be incurable in the medical sense"], a: 2,
+    b: ["Tan-Andal v. Andal, G.R. No. 196359, May 11, 2021: psychological incapacity is neither a mental incapacity nor a personality disorder proven through expert opinion; ordinary witnesses may testify on behavior observed before the marriage.", "The quantum of proof is clear and convincing evidence; incurability is understood in a legal sense."] },
+  { s: "crim", q: "Which requisite of self-defense is indispensable, such that without it there can be neither complete nor incomplete self-defense?", c: ["Reasonable necessity of the means employed", "Lack of sufficient provocation", "Unlawful aggression", "Absence of treachery"], a: 2,
+    b: ["Art. 11(1), RPC lists unlawful aggression, reasonable necessity of the means, and lack of sufficient provocation.", "Settled doctrine: unlawful aggression is the condition sine qua non; without it, self-defense, complete or incomplete, cannot exist."] },
+  { s: "comtax", q: "Which is NOT among the requisites of a holder in due course under the Negotiable Instruments Law?", c: ["The instrument is complete and regular on its face", "The holder took it before it was overdue", "The holder took it in good faith and for value", "The holder is the payee named in the instrument"], a: 3,
+    b: ["Sec. 52, NIL (Act No. 2031): complete and regular on its face; became holder before overdue and without notice of prior dishonor; took in good faith and for value; no notice of infirmity or defect in title.", "Being the named payee is unnecessary."] },
+];
+
+const LADDER = [
+  { n: "I", name: "Introduce", sub: "Understand the topic", mods: [
+    { t: "Codal Dissection", d: "Break a provision into elements, exceptions, and its jurisprudential gloss." },
+    { t: "Case Digest", d: "Doctrine, ratio, and dispositive portion of a single case." },
+  ]},
+  { n: "II", name: "Drill", sub: "Recall the rule", mods: [
+    { t: "Daily Question", d: "One doctrine question a day, with legal basis.", href: "#daily", live: true },
+    { t: "Doctrine MCQ", d: "Rapid-fire recall against confusable neighbors." },
+    { t: "Flashcards", d: "Spaced repetition on elements and periods." },
+  ]},
+  { n: "III", name: "Apply", sub: "Use it on facts", mods: [
+    { t: "Issue Spotting", d: "Fact patterns with no rule named. Name the issue." },
+    { t: "Essay Driller", d: "Single bar question, graded, with a model answer." },
+  ]},
+  { n: "IV", name: "Simulate", sub: "Perform under pressure", mods: [
+    { t: "Bar Simulator", d: "Timed, subject-weighted examination with an examiner's report.", href: "index.html", live: true },
+    { t: "Rostrum", d: "Oral recitation and speaking coach.", href: "speaking-coach.html", live: true },
+  ]},
+];
+
+// ---- storage ----
+const fresh = () => ({ days: {}, answers: {}, examDate: "2027-09-05" });
+function load() { try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(STORE)) || {}); } catch { return fresh(); } }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(H)); } catch {} }
+function peek(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+let H = load();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const key = d => d.toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
+const shift = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const TODAY = key(new Date());
+const dayNo = Math.floor(new Date(TODAY + "T00:00:00").getTime() / 864e5);
+const todaysQ = BANK[(dayNo * 7) % BANK.length]; // stride 7 is coprime with 16, so the bank cycles fully
+
+function mark(points) { H.days[TODAY] = Math.max(H.days[TODAY] || 0, points); save(); }
+
+function streak() {
+  let d = new Date(), n = 0;
+  if (!H.days[key(d)]) d = shift(d, -1); // today still open: count from yesterday
+  while (H.days[key(d)]) { n++; d = shift(d, -1); }
+  return n;
+}
+
+// ---- render ----
+function renderMast() {
+  $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  $("streak").textContent = streak();
+  $("examDate").value = H.examDate;
+  const left = Math.ceil((new Date(H.examDate + "T00:00:00") - new Date(TODAY + "T00:00:00")) / 864e5);
+  $("countdown").textContent = isFinite(left) ? Math.max(left, 0) : "–";
+}
+
+function renderDaily() {
+  const q = todaysQ, ans = H.answers[TODAY];
+  const done = ans != null;
+  $("daily").innerHTML = `
+    <div class="phead"><p class="label">Daily question · ${esc(SUBJ[q.s])}</p>
+      ${done ? `<span class="pill ${ans === q.a ? "good" : "bad"}">${ans === q.a ? "Correct" : "Missed"}</span>` : `<span class="pill idle">Unanswered</span>`}</div>
+    <p class="q">${esc(q.q)}</p>
+    <div class="choices">${q.c.map((c, i) => {
+      const cls = done ? (i === q.a ? "right" : i === ans ? "wrong" : "") : "";
+      return `<button data-i="${i}" class="${cls}" ${done ? "disabled" : ""}><i>${"ABCD"[i]}</i><span>${esc(c)}</span></button>`;
+    }).join("")}</div>
+    ${done ? `<div class="basis"><p class="label" style="margin-bottom:4px">Legal basis</p>${q.b.map(p => `<p>${esc(p)}</p>`).join("")}</div>
+      <p class="muted" style="font-size:.85rem;margin-top:10px">A new question unlocks tomorrow.</p>` : ""}`;
+  $("daily").querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
+    H.answers[TODAY] = +b.dataset.i; mark(2); renderAll();
+  });
+}
+
+function renderProgress() {
+  const sim = peek("bar-sim-v1"), sc = (sim && sim.scores) || {};
+  const ids = Object.keys(SIM_W).filter(k => sc[k] != null);
+  if (ids.length) {
+    const w = ids.reduce((a, k) => a + SIM_W[k], 0);
+    const avg = ids.reduce((a, k) => a + SIM_W[k] * sc[k], 0) / w;
+    $("sim").innerHTML = `<div style="display:flex;align-items:baseline;gap:10px;margin-top:4px">
+        <span class="big" style="color:${avg >= 75 ? "var(--good)" : "var(--bad)"}">${avg.toFixed(1)}</span>
+        <span class="muted" style="font-size:.88rem">weighted · ${ids.length} of 6 subjects</span></div>
+      <div class="bar" title="Gold mark is the 75% passing line"><i style="width:${Math.min(avg, 100)}%"></i><b></b></div>`;
+  } else {
+    $("sim").innerHTML = `<p class="muted" style="margin-top:4px">No simulator scores yet. <a href="index.html">Sit a subject</a> to start the scorecard.</p>`;
+  }
+
+  const ros = peek("rostrum.v1"), sessions = (ros && ros.history && ros.history.length) || 0;
+  $("rostrum").textContent = sessions ? `${sessions} Rostrum session${sessions > 1 ? "s" : ""} on record` : "";
+
+  const cells = [], start = shift(new Date(), -83);
+  let active = 0;
+  for (let i = 0; i < 84; i++) {
+    const k = key(shift(start, i)), v = H.days[k] || 0;
+    if (v) active++;
+    cells.push(`<span class="${v >= 2 ? "l2" : v ? "l1" : ""}${k === TODAY ? " today" : ""}" title="${k}${v ? " · studied" : ""}"></span>`);
+  }
+  $("heat").innerHTML = cells.join("");
+  $("activeDays").textContent = `${active} active day${active === 1 ? "" : "s"}`;
+  const logged = !!H.days[TODAY];
+  $("logDay").textContent = logged ? "Logged for today" : "Log study today";
+  $("logDay").disabled = logged;
+}
+
+function renderLadder() {
+  $("ladder").innerHTML = LADDER.map(r => `
+    <div class="rung">
+      <header><span class="n">${r.n}</span><div><h3>${r.name}</h3><p class="muted" style="font-size:.82rem">${r.sub}</p></div></header>
+      ${r.mods.map(m => m.live
+        ? `<a class="mod" href="${m.href}"><span class="t">${esc(m.t)}<span class="go">Open →</span></span><p>${esc(m.d)}</p></a>`
+        : `<div class="mod soon"><span class="t">${esc(m.t)}<span class="pill idle">Soon</span></span><p>${esc(m.d)}</p></div>`).join("")}
+    </div>`).join("");
+}
+
+function renderAll() { renderMast(); renderDaily(); renderProgress(); renderLadder(); }
+
+$("logDay").onclick = () => { mark(1); renderAll(); };
+$("examDate").onchange = e => { if (e.target.value) { H.examDate = e.target.value; save(); renderMast(); } };
+$("reset").onclick = e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = "Click again to confirm"; return; }
+  H = fresh(); save(); delete b.dataset.armed; b.textContent = "Reset hub data"; renderAll();
+};
+renderAll();
+</script>
